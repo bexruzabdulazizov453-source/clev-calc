@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Universal Hisoblagich</title>
+    <style>
+        :root {
+            --main-bg: #eef2f7;
+            --card-bg: #ffffff;
+            --primary: #0984e3;
+            --success: #00b894;
+            --danger: #d63031;
+            --dark: #2d3436;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--main-bg);
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+        }
+
+        h2 { text-align: center; color: var(--dark); margin-bottom: 20px; font-size: 22px; }
+
+        /* Inputlar ro'yxati */
+        .scroll-area {
+            max-height: 45vh;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 20px;
+            -webkit-overflow-scrolling: touch; 
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            background: #fdfdfd;
+            border-radius: 12px;
+            padding: 2px 12px;
+            border: 1px solid #eee;
+            transition: 0.3s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+
+        .input-group span { width: 30px; color: #b2bec3; font-weight: bold; }
+
+        input.sum-input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 18px;
+            color: var(--dark);
+        }
+
+        /* Tugmalar */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1.5fr 0.7fr 0.7fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 15px 5px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            color: white;
+        }
+
+        button:active { transform: scale(0.96); }
+
+        .btn-calc { background: var(--success); }
+        .btn-clear { background: #fab1a0; color: var(--danger); }
+        .btn-tool { background: var(--dark); font-size: 20px; }
+
+        /* Natija ekrani */
+        #result-box {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .total-amount { display: block; font-size: 26px; font-weight: 800; margin-top: 5px; }
+
+        /* ROSTAKAM KALKULYATOR MODALI */
+        .modal-calc {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 280px;
+            background: #1e272e;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            display: none; /* Boshida yashirin */
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+        #calc-screen {
+            width: 100%;
+            height: 50px;
+            background: transparent;
+            color: white;
+            text-align: right;
+            border: none;
+            font-size: 24px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .grid-calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .grid-calc button { 
+            padding: 15px 0; 
+            background: #485460; 
+            font-size: 18px; 
+            border-radius: 10px; 
+        }
+        .grid-calc .op { background: #f39c12; }
+        .grid-calc .eq { background: var(--success); grid-column: span 2; }
+        .grid-calc .ac { background: var(--danger); grid-column: span 2; }
+
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Xarajatlar Hisobi</h2>
+    
+    <div id="input-container" class="scroll-area">
+        </div>
+
+    <div class="btn-group">
+        <button class="btn-calc" onclick="hisoblaList()">HISOBLASH</button>
+        <button class="btn-clear" onclick="tozalash()">C</button>
+        <button class="btn-tool" onclick="toggleKalkulyator()">🖩</button>
+    </div>
+
+    <div id="result-box">
+        <small>UMUMIY SUMMA</small>
+        <span id="total-sum" class="total-amount">0 so'm</span>
+    </div>
+</div>
+
+<div id="modalCalc" class="modal-calc">
+    <div style="color:white; display:flex; justify-content:space-between; margin-bottom:10px;">
+        <small>Kalkulyator</small>
+        <b style="cursor:pointer" onclick="toggleKalkulyator()">&times;</b>
+    </div>
+    <input type="text" id="calc-screen" readonly value="0">
+    <div class="grid-calc">
+        <button class="ac" onclick="cClear()">AC</button>
+        <button class="op" onclick="cAdd('/')">/</button>
+        <button class="op" onclick="cAdd('*')">*</button>
+        
+        <button onclick="cAdd('7')">7</button>
+        <button onclick="cAdd('8')">8</button>
+        <button onclick="cAdd('9')">9</button>
+        <button class="op" onclick="cAdd('-')">-</button>
+        
+        <button onclick="cAdd('4')">4</button>
+        <button onclick="cAdd('5')">5</button>
+        <button onclick="cAdd('6')">6</button>
+        <button class="op" onclick="cAdd('+')">+</button>
+        
+        <button onclick="cAdd('1')">1</button>
+        <button onclick="cAdd('2')">2</button>
+        <button onclick="cAdd('3')">3</button>
+        <button class="op" onclick="cAdd('.')">.</button>
+        
+        <button onclick="cAdd('0')">0</button>
+        <button class="eq" onclick="cResult()">=</button>
+    </div>
+</div>
+
+<script>
+    // 1. Ro'yxatdagi 20 ta inputni yaratish
+    const container = document.getElementById('input-container');
+    for (let i = 1; i <= 20; i++) {
+        const div = document.createElement('div');
+        div.className = 'input-group';
+        div.innerHTML = `
+            <span>${i}</span>
+            <input type="number" inputmode="decimal" class="sum-input" placeholder="0">
+        `;
+        container.appendChild(div);
+    }
+
+    // 2. Ro'yxatni hisoblash
+    function hisoblaList() {
+        const inputs = document.querySelectorAll('.sum-input');
+        let total = 0;
+        inputs.forEach(input => {
+            let val = parseFloat(input.value);
+            if (!isNaN(val)) total += val;
+        });
+        document.getElementById('total-sum').innerText = total.toLocaleString() + " so'm";
+    }
+
+    // 3. Tozalash
+    function tozalash() {
+        if(confirm("Barcha sonlarni o'chirasizmi?")) {
+            document.querySelectorAll('.sum-input').forEach(i => i.value = '');
+            document.getElementById('total-sum').innerText = "0 so'm";
+        }
+    }
+
+    // 4. Haqiqiy Kalkulyator Funksiyalari
+    function toggleKalkulyator() {
+        const m = document.getElementById('modalCalc');
+        m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+    }
+
+    let cExpr = "";
+    function cAdd(char) {
+        cExpr += char;
+        document.getElementById('calc-screen').value = cExpr;
+    }
+
+    function cClear() {
+        cExpr = "";
+        document.getElementById('calc-screen').value = "0";
+    }
+
+    function cResult() {
+        try {
+            cExpr = eval(cExpr).toString();
+            document.getElementById('calc-screen').value = cExpr;
+        } catch {
+            document.getElementById('calc-screen').value = "Xato";
+            cExpr = "";
+        }
+    }
+</script>
+
+</body>
+</html>
